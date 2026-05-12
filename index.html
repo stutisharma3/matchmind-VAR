@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MatchMind VAR Checker — FIFA World Cup 2026</title>
+<meta name="description" content="Tap the incident. Get the FIFA ruling instantly. No typing required.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06090A;--bg2:#0B0F11;--s1:#111820;--s2:#162030;--s3:#1C2A3A;
+  --blue:#60A5FA;--blue2:#3B82F6;--green:#00E676;--red:#FF4444;--gold:#FFD600;
+  --text:#E8F4FF;--text2:#7090A8;--text3:#3D5A70;--text4:#1E3040;
+  --border:rgba(96,165,250,.08);--border2:rgba(96,165,250,.18);--border3:rgba(96,165,250,.35);
+  --r:14px;--rs:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(96,165,250,.014) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.014) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:56px;background:rgba(6,9,10,.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em;color:var(--blue)}.logo em{color:var(--text);font-style:normal}
+.var-badge{display:flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(96,165,250,.07);border:1px solid var(--border2);border-radius:999px;font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}
+.var-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--blue);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:2.5rem 1.5rem 2rem;position:relative;z-index:1}
+.hero-glow{position:absolute;top:0;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(96,165,250,.06) 0%,transparent 65%);pointer-events:none}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,6vw,4.2rem);letter-spacing:.03em;line-height:.93;margin-bottom:.7rem}
+.hero h1 .b{color:var(--blue)}
+.hero p{font-size:13px;color:var(--text2);line-height:1.65;max-width:420px;margin:0 auto}
+
+/* ── MAIN LAYOUT ── */
+.layout{max-width:980px;margin:0 auto;padding:0 1.2rem 4rem;position:relative;z-index:1}
+.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.75rem;padding-left:2px}
+
+/* ── STEP PANELS ── */
+.step{margin-bottom:1.5rem}
+.step-header{display:flex;align-items:center;gap:9px;margin-bottom:.9rem}
+.step-num{width:24px;height:24px;border-radius:50%;background:rgba(96,165,250,.1);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--blue);flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--text)}
+.step-sub{font-size:12px;color:var(--text3);margin-left:auto}
+
+/* ── INCIDENT GRID ── */
+.incident-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+.inc-btn{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .18s;text-align:left;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;font-family:'DM Sans',sans-serif}
+.inc-btn::before{content:'';position:absolute;inset:0;background:var(--blue);opacity:0;transition:opacity .18s}
+.inc-btn:hover{border-color:var(--border2);transform:translateY(-1px)}
+.inc-btn:hover::before{opacity:.04}
+.inc-btn.selected{border-color:var(--blue);background:var(--s2)}
+.inc-btn.selected::before{opacity:.07}
+.inc-icon{font-size:1.4rem;line-height:1;position:relative}
+.inc-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.2;position:relative}
+.inc-desc{font-size:11px;color:var(--text3);line-height:1.4;position:relative}
+.inc-check{position:absolute;top:9px;right:9px;width:16px;height:16px;border-radius:50%;background:var(--blue);display:none;align-items:center;justify-content:center;font-size:9px;color:var(--bg)}
+.inc-btn.selected .inc-check{display:flex}
+
+/* ── DECISION PILLS ── */
+.decision-row{display:flex;flex-wrap:wrap;gap:7px}
+.dec-btn{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:6px}
+.dec-btn:hover{border-color:var(--border2);color:var(--text)}
+.dec-btn.selected-correct{background:rgba(0,230,118,.1);border-color:rgba(0,230,118,.35);color:var(--green)}
+.dec-btn.selected-penalty,.dec-btn.selected-goal,.dec-btn.selected-red,.dec-btn.selected-action{background:rgba(96,165,250,.1);border-color:var(--border3);color:var(--blue)}
+.dec-btn.selected-overturned,.dec-btn.selected-nopenalty,.dec-btn.selected-nogoal,.dec-btn.selected-noaction{background:rgba(255,68,68,.1);border-color:rgba(255,68,68,.3);color:var(--red)}
+.dec-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ── CONTEXT (optional) ── */
+.context-row{display:flex;gap:8px;flex-wrap:wrap}
+.ctx-btn{padding:6px 13px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s}
+.ctx-btn:hover{border-color:var(--border2);color:var(--text2)}
+.ctx-btn.active{background:rgba(96,165,250,.08);border-color:var(--border2);color:var(--blue)}
+
+/* ── CHECK BUTTON ── */
+.check-btn{width:100%;padding:13px;background:var(--blue2);border:none;border-radius:var(--r);color:#fff;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:.5rem}
+.check-btn:hover{background:var(--blue);transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,130,246,.3)}
+.check-btn:active{transform:translateY(0)}
+.check-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ── RESULT CARD ── */
+.result-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-top:1.5rem;animation:slideUp .4s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.result-top{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.verdict-icon{width:40px;height:40px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.verdict-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.verdict-text{font-size:18px;font-weight:500}
+.confidence-wrap{margin-left:auto;text-align:right;flex-shrink:0}
+.conf-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px}
+.conf-bar-track{width:80px;height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.conf-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.conf-num{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2)}
+
+.result-body{padding:1.2rem 1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.result-section{}
+.rs-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin-bottom:6px}
+.rs-content{font-size:12px;color:var(--text2);line-height:1.7}
+.law-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(96,165,250,.08);border:1px solid var(--border2);border-radius:999px;font-size:11px;color:var(--blue);font-family:'DM Mono',monospace;margin-bottom:8px}
+
+.result-footer{padding:.9rem 1.4rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.share-btn{padding:7px 16px;background:transparent;border:1px solid var(--border2);border-radius:999px;font-size:12px;color:var(--blue);font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.share-btn:hover{background:rgba(96,165,250,.08);border-color:var(--border3)}
+.new-btn{padding:7px 16px;background:rgba(96,165,250,.08);border:1px solid var(--border2);border-radius:999px;font-size:12px;color:var(--blue);font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s}
+.new-btn:hover{background:rgba(96,165,250,.15)}
+
+/* ── LOADING ── */
+.loading-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem;margin-top:1.5rem;display:flex;flex-direction:column;align-items:center;gap:.75rem;animation:slideUp .3s ease}
+.loading-text{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+.dots{display:flex;gap:5px}.dots span{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:db 1.1s ease infinite}
+.dots span:nth-child(2){animation-delay:.18s}.dots span:nth-child(3){animation-delay:.36s}
+@keyframes db{0%,80%,100%{transform:scale(.5);opacity:.25}40%{transform:scale(1);opacity:1}}
+
+/* ── FIFA LAWS REFERENCE ── */
+.laws-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:.75rem}
+.law-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:9px 11px;transition:border-color .15s;cursor:default}
+.law-card:hover{border-color:var(--border2)}
+.law-num{font-size:10px;font-family:'DM Mono',monospace;color:var(--blue);margin-bottom:2px}
+.law-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}
+.law-note{font-size:11px;color:var(--text3);line-height:1.4}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:1.25rem 1.5rem;text-align:center;font-size:11px;color:var(--text4);position:relative;z-index:1}
+footer span{color:var(--blue)}
+
+@media(max-width:600px){
+  .result-body{grid-template-columns:1fr}
+  .incident-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Match<em>Mind</em> <span style="color:var(--text3);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;margin-left:6px">VAR</span></div>
+  <div class="var-badge">VAR Checker</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <h1>Was the<br><span class="b">VAR decision</span><br>correct?</h1>
+  <p>Select the incident and the decision made. The AI knows every FIFA law and gives you an instant ruling.</p>
+</div>
+
+<div class="layout">
+
+  <!-- STEP 1: INCIDENT TYPE -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="step-title">What type of incident?</div>
+    </div>
+    <div class="incident-grid" id="incident-grid"></div>
+  </div>
+
+  <!-- STEP 2: DECISION MADE -->
+  <div class="step" id="step2" style="opacity:.35;pointer-events:none;transition:opacity .3s">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="step-title">What decision did VAR make?</div>
+    </div>
+    <div class="decision-row" id="decision-row"></div>
+  </div>
+
+  <!-- STEP 3: CONTEXT -->
+  <div class="step" id="step3" style="opacity:.35;pointer-events:none;transition:opacity .3s">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="step-title">Any context?</div>
+      <div class="step-sub">optional — helps the AI be more specific</div>
+    </div>
+    <div class="context-row" id="context-row">
+      <button class="ctx-btn" onclick="toggleCtx(this)">Knockout stage</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Group stage</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">90+ mins</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Extra time</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Penalty shootout</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Looked soft</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Clear foul</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Ball hit arm</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Arm was raised</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Natural position</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Marginal offside</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Clear offside</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Studs up challenge</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Elbow to face</button>
+      <button class="ctx-btn" onclick="toggleCtx(this)">Simulation suspected</button>
+    </div>
+  </div>
+
+  <!-- CHECK BUTTON -->
+  <button class="check-btn" id="check-btn" disabled onclick="runVAR()">
+    <span>Check this VAR decision</span><span style="font-size:16px">→</span>
+  </button>
+
+  <!-- RESULT -->
+  <div id="result-area"></div>
+
+  <!-- FIFA LAWS REFERENCE -->
+  <div style="margin-top:3rem">
+    <div class="section-label">FIFA Laws of the Game — VAR reviewable categories</div>
+    <div class="laws-grid">
+      <div class="law-card"><div class="law-num">Law 12</div><div class="law-name">Handling offences</div><div class="law-note">Deliberate handball, unnatural arm position, making body bigger</div></div>
+      <div class="law-card"><div class="law-num">Law 12</div><div class="law-name">Serious foul play</div><div class="law-note">Endangers the safety of an opponent — straight red card</div></div>
+      <div class="law-card"><div class="law-num">Law 12</div><div class="law-name">Violent conduct</div><div class="law-note">Against opponent, teammate, official or any person — red card</div></div>
+      <div class="law-card"><div class="law-num">Law 12</div><div class="law-name">DOGSO</div><div class="law-note">Denial of an obvious goal-scoring opportunity — red or yellow</div></div>
+      <div class="law-card"><div class="law-num">Law 11</div><div class="law-name">Offside</div><div class="law-note">Any body part that can legally score — VAR checks goals only</div></div>
+      <div class="law-card"><div class="law-num">Law 14</div><div class="law-name">Penalty kicks</div><div class="law-note">Infringements by goalkeeper or kicker before the ball is kicked</div></div>
+      <div class="law-card"><div class="law-num">Law 5</div><div class="law-name">Mistaken identity</div><div class="law-note">VAR can correct if the wrong player is carded</div></div>
+      <div class="law-card"><div class="law-num">Law 10</div><div class="law-name">Goal or no goal</div><div class="law-note">Whole ball must cross the line — also checks preceding offence</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>MatchMind</span> VAR Checker · FIFA Laws of the Game · World Cup 2026
+</footer>
+
+<script>
+/* ══════════════════════════════════
+   INCIDENT DATA
+══════════════════════════════════ */
+const INCIDENTS = [
+  {
+    id:'handball', icon:'🤚', name:'Handball', desc:'Ball hits arm or hand',
+    decisions:[
+      {id:'penalty',    label:'Penalty given',       dot:'#60A5FA'},
+      {id:'nopenalty',  label:'No penalty',           dot:'#FF4444'},
+      {id:'goal',       label:'Goal disallowed',      dot:'#60A5FA'},
+    ]
+  },
+  {
+    id:'foul_penalty', icon:'💥', name:'Foul in box', desc:'Challenge in the penalty area',
+    decisions:[
+      {id:'penalty',    label:'Penalty given',        dot:'#60A5FA'},
+      {id:'nopenalty',  label:'Penalty overturned',   dot:'#FF4444'},
+      {id:'noaction',   label:'No action taken',      dot:'#FF4444'},
+    ]
+  },
+  {
+    id:'offside_goal', icon:'🚩', name:'Offside check', desc:'Goal scored, offside checked',
+    decisions:[
+      {id:'goal',       label:'Goal stands',          dot:'#00E676'},
+      {id:'nogoal',     label:'Goal disallowed',      dot:'#FF4444'},
+    ]
+  },
+  {
+    id:'red_card', icon:'🟥', name:'Red card', desc:'Serious foul or violent conduct',
+    decisions:[
+      {id:'red',        label:'Red card confirmed',   dot:'#FF4444'},
+      {id:'noaction',   label:'Red card overturned',  dot:'#00E676'},
+      {id:'action',     label:'Upgraded to red',      dot:'#FF4444'},
+    ]
+  },
+  {
+    id:'dogso', icon:'🏃', name:'DOGSO', desc:'Denial of goal-scoring opportunity',
+    decisions:[
+      {id:'red',        label:'Red card given',       dot:'#FF4444'},
+      {id:'action',     label:'Yellow only — DOGSO exception', dot:'#FFD600'},
+      {id:'noaction',   label:'No card given',        dot:'#FF4444'},
+    ]
+  },
+  {
+    id:'violent', icon:'👊', name:'Violent conduct', desc:'Strike, bite, spit, headbutt',
+    decisions:[
+      {id:'red',        label:'Red card confirmed',   dot:'#FF4444'},
+      {id:'noaction',   label:'No action taken',      dot:'#FF4444'},
+    ]
+  },
+  {
+    id:'penalty_kick', icon:'🎯', name:'Penalty kick', desc:'Encroachment or keeper off line',
+    decisions:[
+      {id:'retake',     label:'Retake ordered',       dot:'#FFD600'},
+      {id:'noaction',   label:'No retake',            dot:'#FF4444'},
+      {id:'action',     label:'Saved — retake given', dot:'#FFD600'},
+    ]
+  },
+  {
+    id:'mistaken_id', icon:'😕', name:'Mistaken identity', desc:'Wrong player carded',
+    decisions:[
+      {id:'action',     label:'Card transferred',     dot:'#60A5FA'},
+      {id:'noaction',   label:'Original decision stands', dot:'#FF4444'},
+    ]
+  },
+  {
+    id:'goal_check', icon:'⚽', name:'Goal validity', desc:'Foul in build-up to goal',
+    decisions:[
+      {id:'goal',       label:'Goal stands',          dot:'#00E676'},
+      {id:'nogoal',     label:'Goal disallowed',      dot:'#FF4444'},
+    ]
+  },
+];
+
+/* selected state */
+let selIncident = null;
+let selDecision = null;
+let selContext  = [];
+
+/* ══════════════════════════════════
+   RENDER INCIDENTS
+══════════════════════════════════ */
+function renderIncidents() {
+  const grid = document.getElementById('incident-grid');
+  grid.innerHTML = INCIDENTS.map(inc => `
+    <button class="inc-btn" id="inc-${inc.id}" onclick="selectIncident('${inc.id}')">
+      <div class="inc-check">✓</div>
+      <span class="inc-icon">${inc.icon}</span>
+      <span class="inc-name">${inc.name}</span>
+      <span class="inc-desc">${inc.desc}</span>
+    </button>`).join('');
+}
+
+/* ══════════════════════════════════
+   SELECT INCIDENT
+══════════════════════════════════ */
+function selectIncident(id) {
+  selIncident = INCIDENTS.find(i => i.id === id);
+  selDecision = null;
+
+  document.querySelectorAll('.inc-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('inc-' + id).classList.add('selected');
+
+  // populate decisions
+  const row = document.getElementById('decision-row');
+  row.innerHTML = selIncident.decisions.map(d => `
+    <button class="dec-btn" id="dec-${d.id}-${id}" onclick="selectDecision('${d.id}','${id}')">
+      <div class="dec-dot" style="background:${d.dot}"></div>${d.label}
+    </button>`).join('');
+
+  // enable step 2
+  document.getElementById('step2').style.opacity = '1';
+  document.getElementById('step2').style.pointerEvents = 'auto';
+  document.getElementById('step3').style.opacity = '.35';
+  document.getElementById('step3').style.pointerEvents = 'none';
+  document.getElementById('check-btn').disabled = true;
+
+  // smooth scroll
+  document.getElementById('step2').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* ══════════════════════════════════
+   SELECT DECISION
+══════════════════════════════════ */
+function selectDecision(decId, incId) {
+  selDecision = selIncident.decisions.find(d => d.id === decId);
+
+  document.querySelectorAll('.dec-btn').forEach(b => {
+    b.className = 'dec-btn';
+  });
+  const btn = document.getElementById(`dec-${decId}-${incId}`);
+  btn.classList.add('dec-btn', `selected-${decId}`);
+
+  document.getElementById('step3').style.opacity = '1';
+  document.getElementById('step3').style.pointerEvents = 'auto';
+  document.getElementById('check-btn').disabled = false;
+  document.getElementById('step3').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* ══════════════════════════════════
+   CONTEXT TOGGLES
+══════════════════════════════════ */
+function toggleCtx(btn) {
+  btn.classList.toggle('active');
+  const label = btn.textContent.trim();
+  if (btn.classList.contains('active')) {
+    selContext.push(label);
+  } else {
+    selContext = selContext.filter(c => c !== label);
+  }
+}
+
+/* ══════════════════════════════════
+   BUILD SYSTEM PROMPT
+══════════════════════════════════ */
+function buildPrompt() {
+  const FIFA_RULES = `
+You are a FIFA Laws of the Game expert with encyclopedic knowledge of all 17 laws and the VAR protocol. You know:
+- Law 11 (Offside): any body part that can legally score. VAR checks are initiated when a goal is scored only. The 2-second delay for goal celebration before checking. Armpit rule. Daylight/clear daylight standard.
+- Law 12 (Fouls and Misconduct): deliberate handball — making body bigger, arm above shoulder level when not in natural position. Unintentional handball leading to a goal = disallowed. Unintentional handball leading to a chance for the scorer = no offence. Serious foul play (excessive force, endangers opponent's safety). Violent conduct (off the ball, not playing the ball). DOGSO — four criteria (D, O, D, A: distance to goal, overall number of defenders, direction of play, location and possession of ball). DOGSO exception when player attempts to play the ball.
+- Law 14 (Penalty Kicks): keeper must have one foot on or behind the goal line. Kicker cannot feint after run-up begins. Encroachment by either side before the ball is kicked.
+- Law 5 (The Referee): VAR can correct clear and obvious errors or serious missed incidents in four categories: goals, penalty decisions, direct red cards, mistaken identity.
+- VAR Protocol: minimum intervention, maximum benefit. VAR reviews only clear and obvious errors. The on-field decision stands unless review shows clear error. The referee can conduct an on-field review (OFR). AVAR advises only on match-changing incidents.
+- 2024 IFAB updates: handball accidental if arm is in natural position; shoulder area below armpit is not handball.
+
+Your response format must be exactly:
+VERDICT: [one of: "Correct decision ✓" / "Incorrect decision ✗" / "Marginal — defensible either way ⚖"]
+LAW: [e.g., "Law 12 — Deliberate handball"]
+EXPLANATION: [3–4 sentences. State what the law requires, what the VAR protocol says about when to intervene, and whether the decision was right. Be specific and direct.]
+CONFIDENCE: [X/10 — one sentence justifying the rating]
+
+Be opinionated. Fans want a verdict, not hedging. If it is a clear error, say so clearly.`;
+
+  const ctxStr = selContext.length > 0 ? `Additional context: ${selContext.join(', ')}.` : '';
+  const user = `Incident type: ${selIncident.name} — ${selIncident.desc}. Decision made by VAR: ${selDecision.label}. ${ctxStr} Analyse this VAR decision.`;
+  return { system: FIFA_RULES, user };
+}
+
+/* ══════════════════════════════════
+   RUN VAR
+══════════════════════════════════ */
+async function runVAR() {
+  if (!selIncident || !selDecision) return;
+
+  const btn = document.getElementById('check-btn');
+  btn.disabled = true;
+
+  const area = document.getElementById('result-area');
+  area.innerHTML = `
+    <div class="loading-card">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="loading-text">Consulting the FIFA rulebook...</div>
+    </div>`;
+  area.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  const { system, user } = buildPrompt();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        system,
+        messages:[{role:'user', content: user}]
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status} — check your API key`);
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    renderResult(text);
+  } catch(e) {
+    area.innerHTML = `<div class="loading-card"><div style="font-size:13px;color:var(--red)">Error: ${e.message}</div><div style="font-size:11px;color:var(--text3);margin-top:6px">Make sure your Anthropic API key is configured correctly.</div></div>`;
+  }
+
+  btn.disabled = false;
+}
+
+/* ══════════════════════════════════
+   RENDER RESULT
+══════════════════════════════════ */
+function renderResult(text) {
+  // parse sections
+  const verdict     = (text.match(/VERDICT:\s*(.+)/)?.[1] || '').trim();
+  const law         = (text.match(/LAW:\s*(.+)/)?.[1] || '').trim();
+  const explanation = (text.match(/EXPLANATION:\s*([\s\S]+?)(?=CONFIDENCE:|$)/)?.[1] || '').trim();
+  const confidence  = (text.match(/CONFIDENCE:\s*(.+)/)?.[1] || '').trim();
+
+  // verdict styling
+  let vColor = 'var(--blue)', vBg = 'rgba(96,165,250,.1)', vIcon = '📺';
+  if (verdict.includes('Correct')) {   vColor='var(--green)'; vBg='rgba(0,230,118,.1)'; vIcon='✓'; }
+  if (verdict.includes('Incorrect')) { vColor='var(--red)';   vBg='rgba(255,68,68,.1)'; vIcon='✗'; }
+  if (verdict.includes('Marginal')) {  vColor='var(--gold)';  vBg='rgba(255,214,0,.08)'; vIcon='⚖'; }
+
+  // confidence number
+  const confNum = parseInt(confidence) || 7;
+  const confPct = (confNum / 10) * 100;
+
+  const area = document.getElementById('result-area');
+  area.innerHTML = `
+    <div class="result-card">
+      <div class="result-top">
+        <div class="verdict-icon" style="background:${vBg};color:${vColor};font-size:20px">${vIcon}</div>
+        <div>
+          <div class="verdict-label" style="color:${vColor}">VAR verdict</div>
+          <div class="verdict-text" style="color:${vColor}">${verdict || 'Analysis complete'}</div>
+        </div>
+        <div class="confidence-wrap">
+          <div class="conf-label">Confidence</div>
+          <div class="conf-bar-track"><div class="conf-bar-fill" style="width:${confPct}%;background:${vColor}" id="confbar"></div></div>
+          <div class="conf-num" style="color:${vColor}">${confNum}/10</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="result-section">
+          <div class="rs-label">Law applied</div>
+          ${law ? `<div class="law-pill">📋 ${law}</div>` : ''}
+        </div>
+        <div class="result-section">
+          <div class="rs-label">Explanation</div>
+          <div class="rs-content">${explanation || text}</div>
+        </div>
+      </div>
+      <div class="result-footer">
+        <div style="font-size:11px;color:var(--text3)">${selIncident.icon} ${selIncident.name} · ${selDecision.label}${selContext.length ? ' · '+selContext.join(', ') : ''}</div>
+        <div style="display:flex;gap:7px">
+          <button class="share-btn" onclick="shareResult()">Share result</button>
+          <button class="new-btn" onclick="resetForm()">New check</button>
+        </div>
+      </div>
+    </div>`;
+
+  // animate confidence bar
+  setTimeout(() => {
+    const bar = document.getElementById('confbar');
+    if (bar) bar.style.width = confPct + '%';
+  }, 100);
+
+  area.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* ══════════════════════════════════
+   SHARE & RESET
+══════════════════════════════════ */
+function shareResult() {
+  const card = document.querySelector('.result-card');
+  if (!card) return;
+  const verdict = card.querySelector('.verdict-text')?.textContent || '';
+  const law = card.querySelector('.law-pill')?.textContent || '';
+  const text = `VAR Decision Checker — MatchMind\n${selIncident?.icon} ${selIncident?.name}: ${selDecision?.label}\n${verdict}\n${law}\nmatchmind.app`;
+  if (navigator.share) {
+    navigator.share({ title:'MatchMind VAR Check', text }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = document.querySelector('.share-btn');
+      if (btn) { btn.textContent = 'Copied!'; setTimeout(()=>btn.textContent='Share result',1800); }
+    });
+  }
+}
+
+function resetForm() {
+  selIncident = null; selDecision = null; selContext = [];
+  document.querySelectorAll('.inc-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.dec-btn').forEach(b=>b.className='dec-btn');
+  document.querySelectorAll('.ctx-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('decision-row').innerHTML = '';
+  document.getElementById('step2').style.opacity='.35';
+  document.getElementById('step2').style.pointerEvents='none';
+  document.getElementById('step3').style.opacity='.35';
+  document.getElementById('step3').style.pointerEvents='none';
+  document.getElementById('check-btn').disabled=true;
+  document.getElementById('result-area').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* INIT */
+renderIncidents();
+</script>
+</body>
+</html>
